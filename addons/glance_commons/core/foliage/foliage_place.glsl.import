@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://1krif7cb13pq"
+path="res://.godot/imported/foliage_place.glsl-0eec1e6c8b9fdac6ee8595e3c58930e5.res"
+
+[deps]
+
+source_file="res://addons/glance_commons/core/foliage/foliage_place.glsl"
+dest_files=["res://.godot/imported/foliage_place.glsl-0eec1e6c8b9fdac6ee8595e3c58930e5.res"]
+
+[params]
+

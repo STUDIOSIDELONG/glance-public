@@ -1,0 +1,7 @@
+; Staging project for the GLANCE public-goods package. Not published. Opens standalone so the package can be
+; checked without the game around it.
+config_version=5
+
+[application]
+config/name="glance_commons staging"
+config/features=PackedStringArray("4.7")

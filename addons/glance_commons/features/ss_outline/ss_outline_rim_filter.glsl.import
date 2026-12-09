@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://baggk8438cy8s"
+path="res://.godot/imported/ss_outline_rim_filter.glsl-43169089c51ff47936b1a46d3ff312c3.res"
+
+[deps]
+
+source_file="res://addons/glance_commons/features/ss_outline/ss_outline_rim_filter.glsl"
+dest_files=["res://.godot/imported/ss_outline_rim_filter.glsl-43169089c51ff47936b1a46d3ff312c3.res"]
+
+[params]
+

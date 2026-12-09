@@ -1,0 +1,4 @@
+.godot/
+_build/private_*.txt
+_build/deps.json
+__pycache__/

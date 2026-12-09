@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://jqe6id7c1cvv"
+path="res://.godot/imported/ss_outline_clean.glsl-237ec891b16c56ae82fa25cfb1c5e34d.res"
+
+[deps]
+
+source_file="res://addons/glance_commons/features/ss_outline/ss_outline_clean.glsl"
+dest_files=["res://.godot/imported/ss_outline_clean.glsl-237ec891b16c56ae82fa25cfb1c5e34d.res"]
+
+[params]
+
