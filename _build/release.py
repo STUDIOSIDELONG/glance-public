@@ -13,6 +13,9 @@ def copytree(a, b):
         for f in fs:
             if f.endswith(".uid") or f.startswith("private_") or f in ("deps.json",):
                 continue
+            # The old hand-written overview is no longer used (START_HERE is generated) and argued for our methods.
+            if f == "START_HERE.md" and os.path.basename(r) == "handwritten":
+                continue
             src = os.path.join(r, f)
             dst = os.path.join(REL, os.path.relpath(src, ST))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
