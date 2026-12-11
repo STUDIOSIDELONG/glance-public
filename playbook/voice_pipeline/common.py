@@ -39,6 +39,10 @@ def log(msg: str) -> None:
 
 def below_normal() -> None:
     k = ctypes.windll.kernel32
+    # ctypes' default int restype truncates the -1 pseudo-handle to 32 bits on 64-bit Python, so without this the
+    # call silently failed and self-started processes stayed Normal (only supervise's creation flags lowered them).
+    k.GetCurrentProcess.restype = wt.HANDLE
+    k.SetPriorityClass.argtypes = (wt.HANDLE, wt.DWORD)
     k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)   # BELOW_NORMAL_PRIORITY_CLASS
 
 

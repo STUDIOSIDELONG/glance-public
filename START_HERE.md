@@ -1,70 +1,44 @@
 # Start here
 
-This repo is two things from GLANCE, a third-person combat platformer built in Godot 4.7 by one designer directing
-many AI agents at once:
+Generated 2026-12-10 by `_build/playbook.py`. This page is an index, not a source: each file is the source of truth for itself, and the private project's live files are the source of truth for all of them. If this page and a file disagree, the file wins.
 
-1. **`addons/glance_commons/`**: the game's entity-agnostic systems, cut out so anyone can use them (MIT).
-2. **`playbook/`**: how the work actually gets done. One person keeps the judgment, the taste and the authority,
-   while dozens of agents do the labour in one shared tree, live, while he plays.
+Agents: read `playbook/rules/AGENTS.md`, then the file you are about to touch.
 
-We think the second part is worth more than the first. The code shows what we built. The playbook shows how a
-person can direct agents without being steamrolled by them or having to babysit them. It also records what went
-wrong on the way.
-
-If you are an agent, read this page, then `playbook/rules/AGENTS.md`, then the file you are about to touch.
-If you are a person, read this page, then `playbook/failure_log/`.
-
-## The five ideas we would defend
-
-**1. The human is the test, and the agent's job is to understand the ask.**
-The designer judges a build in seconds by playing it. Agents spend their time on reading his exact words at their
-widest literal scope, not on test suites he never asked for. They land on a parse check and one boot, and they say
-plainly what is in, what is not in, and what is unverified. See `rules/AGENTS.md`, rules 2 to 4.
-
-**2. Ask nothing; build the most likely reading and name it.**
-A question stalls a person mid-play, and a correction to a build is cheaper than a conversation. Each report says in
-one line which reading was built. Irreversible steps (deletes, publishing, history rewrites) are the exception and
-always wait for his word. See `rules/AGENTS.md`, rules 1 and 11.
-
-**3. Every experiment sits behind one switch.**
-One file and one switch per idea, defined where it is used and flipped live from the console. Off costs nothing. A
-measured loss is deleted along with its switch, and the dead end goes in the docs with what it taught. This is what
-lets many agents land into a running game without breaking it, and it is how the designer reverts anything in one
-word. See `switch_pattern.md` and `addons/glance_commons/core/dev/switches.gd`.
-
-**4. Shared surfaces have one contract and a writer table.**
-The player's pose, velocity, camera, knockback and outlines each have a table of every system allowed to write
-them. A new writer adds its row before it lands. Most of the worst bugs came from two systems each sure they owned
-the same moment. See `bible_example/11_shared_contracts.md`, and the showrunner in
-`addons/glance_commons/core/showrunner/`, which settles that across channels.
-
-**5. Every rule carries its scar.**
-A rule without its incident doesn't transfer: the next agent can't tell what it protects. Every rule here names the
-miss that created it. See `RULES_WITH_INCIDENTS.md` and `failure_log/`.
-
-## Map
-
-| Path | What |
+| Path | First line |
 |---|---|
-| `addons/glance_commons/core/` | Shared contracts: showrunner, perception, look stack, modifier stack, component registry, switches, combat primitives, knockback, body weight, quality ladder |
-| `addons/glance_commons/features/framegame/` | Layered procedural posing with an arbiter that decides which layer owns each bone group |
-| `addons/glance_commons/features/ss_outline/` | Screen-space outline compositor effect |
-| `addons/glance_commons/scripts/physics/` | Ragdoll, slapstick, space query, stair step |
-| `playbook/rules/` | The working rules, as the agents read them |
-| `playbook/RULES_WITH_INCIDENTS.md` | Each rule next to the incident behind it |
-| `playbook/switch_pattern.md` | The experiment switch pattern |
-| `playbook/voice_pipeline/` | Directing agents by talking while you play: mic, spool, supervisor, relay (code only) |
-| `playbook/bible_example/` | Systems chapters of the project bible: one source of truth that many agents read |
-| `playbook/failure_log/` | Forensic postmortems of agent failures and successes |
+| `playbook/RULES_WITH_INCIDENTS.md` | Rules with their incidents |
+| `playbook/switch_pattern.md` | The switch pattern |
+| `playbook/bible_example/08_systems_engineering.md` | 08 Systems and engineering |
+| `playbook/bible_example/09_console_and_toggles.md` | 09 Console commands and toggles |
+| `playbook/bible_example/11_shared_contracts.md` | 11 Shared contracts |
+| `playbook/bible_example/12_weight.md` | 12 Weight |
+| `playbook/failure_log/agentic_failure_postmortem.md` | Agentic Failure Pattern Analysis — 2026-08-08 |
+| `playbook/failure_log/agentic_success_postmortem.md` | Agentic Success Pattern Analysis — 2026-08-08 |
+| `playbook/failure_log/postmortem_ground_material_confusion.md` | Postmortem: Grass/Dirt Ground Material Confusion (Winter Hub) |
+| `playbook/rules/AGENTS.md` | GLANCE agent rules |
+| `playbook/rules/BRIEF_HEADER.md` | Brief header (paste at the top of every thread brief and RC handoff) |
+| `playbook/rules/COMMITS.md` | Commit schedule (2026-12-09) |
+| `playbook/rules/LEASES.md` | Advisory leases |
+| `playbook/voice_pipeline/README.md` | Playtest voice (tools/playtest_voice) |
+| `playbook/voice_pipeline/agents.py` | Agent-activity feed for `test crowdteam`: bleacher spectators stand for the agent threads working on GLANCE. |
+| `playbook/voice_pipeline/backlog.py` | run and only when he is away (no input for IDLE_NEEDED_S, no windowed Godot, the newest recording finished), s |
+| `playbook/voice_pipeline/backlog_loop.py` | Runs backlog.py every 10 minutes in its own process (each run gates itself on him being away). Stand-in for th |
+| `playbook/voice_pipeline/common.py` | Shared bits of the playtest voice pipeline (listen.py live mic, backlog.py OBS recordings). |
+| `playbook/voice_pipeline/frames.py` | One small JPEG of the running game's window per spoken line, so the coordinator sees what he was looking at. |
+| `playbook/voice_pipeline/listen.py` | Opens the default mic only while his game writes a fresh voice beacon with the `voice_live` switch on, so the  |
+| `playbook/voice_pipeline/supervise.py` | Keeps the voice pipeline alive: runs listen.py, backlog_loop.py, agents.py and bleachers.py and restarts any o |
+| `playbook/voice_pipeline/voice_beacon.gd` | [VOICE 2026-12-09] Playtest voice pipeline, game side. the designer narrates while he plays; a local listener |
+| `playbook/voice_pipeline/voice_beacon_node.gd` | [VOICE 2026-12-09] Writes the voice beacon (see voice_beacon.gd for why). One JSON line per BEACON_PERIOD of w |
+| `playbook/voice_pipeline/voice_caption.gd` | [VOICE-CAPTION 2026-12-09] the designer couldn't tell the mic listener was hearing him, so this shows it: a sm |
+| `playbook/voice_pipeline/wait_outbox.py` | Blocks until the pipeline has an unsent batch in outbox/, prints its path(s), and exits. The Claude thread run |
+| `agents/README.md` | agents |
+| `agents/bridge/BRIDGE.md` | Claude <-> GPT bridge (the treaty) |
+| `agents/bridge/desk.py` | Bridge desk: answers Claude<->GPT mailbox requests on the designer's PC with no game |
+| `agents/bridge/logs.py` | Search either side's local history by keywords: the request-scoped "show me |
+| `agents/bridge/mailbox.py` | Claude <-> GPT mailbox, Python twin of tools/agent_mailbox.ps1. |
+| `agents/bridge/start_desk.vbs` | Logon launcher for the bridge desk (docs/BRIDGE.md). Run by the "GLANCE bridge desk |
+| `agents/presence/PRESENCE_LOG.md` | Presence log [PRESENCE] (2026-12-11) |
+| `agents/presence/presence.py` | Read the presence log (core/dev/presence_log.gd): when the designer ran the game, and with which `test` toggle |
+| `agents/presence/presence_log.gd` | [PRESENCE 2026-12-11, owner: "How could one VERIFY when the designer has TESTED a FEATURE?"] |
 
-## What is not here
-
-The game itself, its story and characters, its art and audio, and anything personal. The rules mention "his PC"
-and "his game": the designer works on his own machine while agents run beside him, and the rules about
-protecting that machine are some of the most important ones.
-
-## Using the addon
-
-Copy `addons/glance_commons/` into a Godot 4.7 project. Scripts are reached through `preload` constants (most have
-no `class_name`, on purpose). A few systems look up an optional host node at `/root/GameRefs` (with a `.player`)
-and do nothing without it. See `SEAMS.md` for what is still coupled to the game and is therefore not included.
+`addons/glance_commons/`: the Godot systems; `MANIFEST.md` lists them and `SEAMS.md` what is held back.

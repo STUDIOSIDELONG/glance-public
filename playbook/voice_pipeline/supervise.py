@@ -1,4 +1,4 @@
-"""Keeps the voice pipeline alive: runs listen.py and backlog_loop.py and restarts either one within seconds when it
+"""Keeps the voice pipeline alive: runs listen.py, backlog_loop.py, agents.py and bleachers.py and restarts any one within seconds when it
 exits (a crash, or Windows killing it for memory, as happened on Dec 9 at 04:44). One supervisor at a time (lock
 file); start it detached with pythonw so it outlives the Claude session that launched it. It does not survive a
 reboot or logoff: that needs the logon task, which still waits for the designer's OK.
@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import common as C
 
-CHILDREN = ["listen.py", "backlog_loop.py"]
+CHILDREN = ["listen.py", "backlog_loop.py", "agents.py", "bleachers.py"]   # bleachers: idle until `test bleachers` is on and a key exists
 RESTART_DELAY_S = 5.0
 PY = Path(sys.executable).with_name("python.exe")   # children get a real console-less python, not pythonw quirks
 

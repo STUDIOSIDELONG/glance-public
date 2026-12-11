@@ -14,6 +14,8 @@ docs/flags.md is an older census with paths from before the move to features/; t
 
 ## Test toggles
 
+Every typed console line and each `test` toggle's on/off is written to the presence log (core/dev/presence_log.gd, read with `python tools/presence.py`), so threads can see what he ran.
+
 | Command | What it does | Status |
 |---|---|---|
 | `test framegame` (+ `enemies`, `haunt` on/off) | Procedural animation on the Driller, on enemy rigs, and haunted hovering for possessed objects | TOGGLE, all on. DV "Framegame procedural animation" |
@@ -52,6 +54,9 @@ docs/flags.md is an older census with paths from before the move to features/; t
 | `test urgencyfocus` | Depth of field rises with how close you are to acting | TOGGLE, on. DV "Cinematography" (Urgency ladder, Travelling focus) |
 | `test intent` | The Driller's small mind: looks at what you aim at; his body shows how he feels about it (controls never refused) | TOGGLE, on. DV "Driller intent" |
 | `test fogwear` (+ `fast`, `wipe`) | The fog remembers your routes, saved per map | Experiment, off. DV "Fog remembers your routes [FOG-WEAR]" |
+| `test bubblewrap` (also `test bubble wrap`) | Parasite arms with two brains (host end vs mask end), keepsakes as their health (starve, panic, weaken, kill when weak), bare arms hide behind or squeeze their host, B throws bubblewrap (at an arm, keepsake or host; again to unwrap), V wraps yourself for a few seconds. In the Training Room: one bag, two arms thrown out to its sides, shield and sword on the floor | Long shot, off. DV "Parasite arms and bubblewrap [BUBBLEWRAP]" |
+| `test spatial` | Outside sounds (enemies, keepsakes, hosts, props) carry where they are: walls and behind-you really muffle, far sounds lose air and sit wetter in the room, sounds under you darken, moving sources bend pitch, fast things passing your head get a rising swish. Player sounds untouched | Off. DV "Spatial pass [SPATIAL-PASS]" |
+| `cure` (command) | Every host in lock range is freed: its armbars vanish and their keepsakes drop to the floor as props; the host stays. Any map | Dev command. DV "Parasite arms and bubblewrap [BUBBLEWRAP]" |
 | `test scan` | 3D-scanner void sky: grid stars, rim-outlined silhouettes | Experiment, off. DV "Scan sky [SCAN SKY]" |
 | `test gripfold` | Folds the lance's handlebar grips along the shaft (pose only) | Experiment, off |
 | `test playerarm` | Long shot: the enemies' arm bar hangs off the player, sockets mirroring the gun clip | Experiment, off. DV "Player arm [PLAYER-ARM]" |

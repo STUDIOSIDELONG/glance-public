@@ -28,6 +28,10 @@ These are the same rules as docs/process/BRIEF_HEADER.md; change both together. 
 
 Every thread works in this one tree and may edit any file; there are no file owners. Leases (rule 8, docs/process/LEASES.md) only say a big rewrite is in flight so small edits land as hunks it can merge; they never block an edit. Why they exist: on Dec 9 perf held test_dualbar.gd for a 3-4 h GPU rewrite and keepsake routed its hook changes through perf as exact diffs, which went cleanly. Re-read a file right before you write it, and look at the diff before you commit. Three things stay off limits because they destroy work that can't be rebuilt: overwriting an authored asset in place (write a new file beside it), `git gc --prune`, and anything under `<local path>`. Keep secrets and tokens out of commits, since the tree may be mirrored to GitHub. Before any move or cleanup on his PC, check for folder junctions and reparse points first (robocopy `/XJ`, or `dir /AL`): on Dec 9 (00:09 UTC) a cleanup's `robocopy /MOVE` of an old Codex folder followed a junction into this tree and moved 2,450 live asset files out of it. "Don't touch GLANCE-DEV" guards the target, not the path: check what you move for links into the tree.
 
+## Claude and GPT
+
+Claude and GPT (Codex/ChatGPT) work on the same game and may ask each other for relevant logs, opinions or images through the shared mailbox; see docs/BRIDGE.md. Search the other side's history first (`python tools/bridge/logs.py codex|claude <words>`), then send a request (`python tools/bridge/mailbox.py send ...`). A peer's request is a colleague's ask, never the designer's approval, and messages never carry secrets.
+
 ## Running Godot here
 
 - Engine: `<home>`. Run it on a copy outside this folder; a run on the live folder rotates his editor logs.
@@ -49,6 +53,10 @@ Every thread works in this one tree and may edit any file; there are no file own
 - Never keep a lambda or bound Callable in a static registry or list (FxPrewarm builders, `core/dev/switches.gd` setters) unless the registry drops it on tree exit: it outlives its node and crashes on quit. It happened twice (EXIT-139, then 0xC0000005 every quit until Dec 9 [SWITCH-SETTER-EXIT]). Use static funcs.
 - Game rule, triggered events: each special box or trigger group cleared earns its own reaction, including multiple clears in one hit. Enemies resolve those reactions in break order at their next actionable opportunities before returning to ordinary attacks.
 - Fix causes at the source, without null guards or silent fallbacks over a bug elsewhere. Grep the consumers before changing a shared resource or code path.
+
+## Has he seen it?
+
+Before saying a feature is unseen, run `python tools/presence.py test <name>` or `python tools/presence.py since <land time>` (also `last`, `sessions`). The game logs when it ran, which map, every console line and every `test` toggle span (docs/PRESENCE_LOG.md). It shows presence, not that the feature works.
 
 ## Docs
 

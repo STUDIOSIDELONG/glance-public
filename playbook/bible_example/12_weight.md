@@ -47,7 +47,7 @@ The audience never sees a mass. They see **timing, spacing and effort**. These a
 - **The body pays for the load.** In Ghibli work a carried thing is shown heavy by the *carrier*: the lean back against it, the wider stance, the hip pushed under it, the effort in the shoulders. The object itself barely moves. GLANCE's balance layer is this rule in code: the upper body leans so the centre of mass (hips, spine, chest, head and each hand *with its weapon*) stays over the feet.
 - **Drawn, not floppy.** GLANCE animates on 2s with held poses (framegame). Weight reads from which drawing an accent lands on and how long a pose holds, never from springs and wobble. A weight rule in framegame is always "how many drawings late" and "how many degrees", never a damping constant.
 
-**Weapons on the arms.** Treat each arm plus its weapon as a pendulum hung from the shoulder (`BodyWeight.limb_swing`). Working numbers, until the weapons declare their own: arm 4 kg, 0.7 m. The **Orbgun** is forward-heavy, about 7 kg with its centre of mass 0.15 m past the hand. The **Lance** is a long pole balanced in the grip, about 5 kg at the hand plus its own length's inertia (5 x 2² / 12 = 1.7 kg·m²).
+**Weapons on the arms.** Treat each arm plus its weapon as a pendulum hung from the shoulder (`BodyWeight.limb_swing`). The weapons declare their own mass: `WEAPON_WEIGHT_KG`, `WEAPON_COM_REACH` and (Lance) `WEAPON_INERTIA` in `features/orbgun/weapon_orbgun.gd` and `features/player/lance_drill_form.gd`; tune them there. The **Orbgun** is forward-heavy, with its centre of mass past the hand. The **Lance** is a long pole balanced in the grip, so it adds its own length's inertia (m·L²/12) on top of its mass at the hand. The arm itself is a working number (4 kg, 0.7 m).
 
 | Arm | Swing period vs bare arm | Swing size vs bare arm | What it looks like |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Adopting a rule in a tuned system replaces numbers the designer already approved
 | A4 | The player's weight lives in two places: the bag's tiers (light / mid / heavy, own multipliers) and the shared weight (body + bag kg, report only) | `inv_weight_penalty.gd`, `player.body_weight_extra_kg` | Open: one tier table could read kg |
 | A5 | Landing shake reads fall speed only, and only for the player. A 160 kg turtle landing shakes nothing | `movement_controller` `_land_shake` | W4 |
 | A6 | Hit-stop ignores who was hit | `combat_system` `*_IMPACT_HOLD` | W5 |
-| A7 | Weapons have no kg. The arm sway and the balance hand shares are hand-authored. They agree with the pendulum, but only by eye | `framegame_driller_profile` | W6, W7 |
+| A7 | Resolved Dec 9: the weapons now declare kg, reach and inertia, and framegame's arm sway reads them through `limb_swing` (behind `ARM_WEIGHT_ENABLED`). The balance hand shares are still hand-authored | `framegame_driller_profile`, `weapon_orbgun`, `lance_drill_form` | W6, W7 |
 | A8 | The lance arm's sway is authored at 0.57 of the gun arm's; the pendulum gives 0.89. Probably style (a pole carried quietly), but worth a look | `SWAY_DEG` | W6 |
 | A9 | Footstep voice is a light / heavy pool switch, not weight | `footstep_emitter` | W8 |
 | A10 | The surface weight-limit tiles read only the player's bag tier, so a heavy enemy or crate standing on one is weightless to it | `surface_weightlimit.gd` | W1 (kg) |
@@ -108,7 +108,7 @@ the designer: the weight learning "is also going to cascade to other things." Th
 | Mask drag (heaves, worm, rack) | `kg` incl. masks as a load | W3 | Reads it |
 | Body foley (drag, skid, thud, yank) | `kg` ratio for pitch and level | W8 (+W4 for the thud) | Reads it; thud on energy pushed Dec 9 |
 | Combat camera framing | `ratio` of the heaviest opponent | — | Reads it |
-| Framegame walk arms | `limb_swing`, hand shares | W6, W7 | Pushed Dec 9 |
+| Framegame walk arms | `limb_swing`, hand shares | W6, W7 | Reads it Dec 9 (`ARM_WEIGHT_ENABLED`) |
 | Severed-arm crawl and latch | keepsake kg as a load on the arm, then on the host | W3, W6, contact | Pushed Dec 9 |
 | Masks' dash-to-5 m and lunges | host gravity_scale in the solve, wind-up by weight | W1, W3, W5 | Pushed Dec 9 |
 | Camera hit and shot-block response | `impact_strength`, `hold_scale` | W4, W5 | Pushed Dec 9 |

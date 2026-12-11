@@ -19,7 +19,7 @@ def copytree(a, b):
             shutil.copy2(src, dst)
 
 os.makedirs(REL, exist_ok=True)
-for top in ("addons", "playbook", "_build", "tools"):
+for top in ("addons", "playbook", "agents", "_build", "tools"):
     p = os.path.join(REL, top)
     if os.path.isdir(p):
         shutil.rmtree(p)
@@ -27,6 +27,7 @@ for top in ("addons", "playbook", "_build", "tools"):
 for f in ("project.godot", "SEAMS.md", "LICENSE"):
     shutil.copy2(os.path.join(ST, f), os.path.join(REL, f))
 shutil.copy2(os.path.join(ST, "playbook", "START_HERE.md"), os.path.join(REL, "START_HERE.md"))
+shutil.copy2(os.path.join(HERE, "handwritten_README.md"), os.path.join(REL, "README.md"))
 open(os.path.join(REL, ".gitignore"), "w").write(".godot/\n_build/private_*.txt\n_build/deps.json\n__pycache__/\n")
 
 # MANIFEST from the stage run.

@@ -19,6 +19,7 @@ import sounddevice as sd
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
 import common as C
+import frames as F
 
 SR = 16000
 FRAME_S = 0.03
@@ -72,6 +73,8 @@ class Segmenter:
                 self.active = True
                 self.buf = list(self.pre)
                 self.t0 = t - PREROLL_S
+                # What was on screen as he started speaking, grabbed off this audio thread (a grab takes ~0.1 s).
+                threading.Thread(target=F.capture, args=(self.t0,), daemon=True).start()
                 self.voiced = FRAME_S
                 self.quiet = 0.0
             return
@@ -112,9 +115,13 @@ def transcriber():
 def _transcriber():
     from faster_whisper import WhisperModel
     # Loaded up front so his first sentence of a session captions in seconds, not after a model load.
+    started = time.time()
     model = WhisperModel(MODEL, device="cpu", compute_type="int8", cpu_threads=2)
-    for p in sorted(C.SPOOL.glob("*.npy")):   # left over from a crash: transcribe it first
-        segq.put(p)
+    # Left over from a crash: transcribe it first. Only files cut before this run started: a sentence he spoke during
+    # the model load is already queued by the segmenter, and queueing it twice crashed the second load (Dec 9 20:00).
+    for p in sorted(C.SPOOL.glob("*.npy")):
+        if float(p.stem.split("_")[1]) < started - 1.0:
+            segq.put(p)
     pending = []
     last_line_t = 0.0
     while True:
@@ -144,6 +151,9 @@ def _transcriber():
             continue
         rec = {"t0": round(t0, 2), "t1": round(t1, 2), "local": time.strftime("%H:%M:%S", time.localtime(t0)),
                "text": text, "ctx": C.context_at(t0)}
+        frame = F.FRAMES / f"{t0:.2f}.jpg"
+        if frame.exists():
+            rec["frame"] = str(frame)
         with open(C.LIVE_DIR / time.strftime("%Y-%m-%d.jsonl", time.localtime(t0)), "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         pending.append(rec)
