@@ -97,7 +97,13 @@ func _poll() -> void:
 	if not FileAccess.file_exists(STATUS):
 		_set_dot(false)
 		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(STATUS))
+	# The listener rewrites this file in place, so a poll can catch it empty or half-written. JSON.parse_string
+	# logs every such miss as an engine error (878 in one session); an instance parse fails silently and the
+	# next poll reads the finished file.
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(STATUS)) != OK:
+		return
+	var d = j.data
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	var now := Time.get_unix_time_from_system()

@@ -1,7 +1,7 @@
 # The switch pattern
 
-Every experiment ships behind one switch. This is the single habit that lets many agents land work into a game
-that a person is playing at that moment.
+In this project every experiment ships behind one switch. It is the habit that let many agents land work into a
+game a person was playing at that moment. It suited us; it may not suit you.
 
 ## The shape
 

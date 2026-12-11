@@ -1,7 +1,8 @@
 # Rules with their incidents
 
-Each rule in `rules/AGENTS.md` exists because something went wrong. Here each one sits beside the miss that made
-it, so an agent can tell what the rule protects and apply it to cases the wording doesn't cover.
+Each rule in our `rules/AGENTS.md` exists because something went wrong on this project. Here each one sits beside
+the miss that made it, so a reader can see what the rule protected for us and judge whether it fits their own work.
+They are our habits, not a recommendation.
 
 | Rule | The incident behind it |
 |---|---|

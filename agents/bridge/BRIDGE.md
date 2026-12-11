@@ -48,6 +48,8 @@ Before saying a feature is unseen, run `python tools/presence.py test <name>`
 or `python tools/presence.py since <land time>`. It reads notes/presence/
 (written by the game: runs, maps, console lines, `test` toggle spans; see
 docs/PRESENCE_LOG.md). It shows presence, not that the feature works.
+For a visual, compare against his own snapshot (`python tools/presence.py
+frame test <name>` prints its path), not a guessed-camera render.
 
 ## The desk (live back-and-forth without the game)
 `python tools/bridge/desk.py` on the designer's PC polls the mailbox every 20 s. A

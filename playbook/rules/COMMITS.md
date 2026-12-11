@@ -1,3 +1,5 @@
+> Our own working rules for one project, published as a record of how we happened to work. They are not advice; other people's methods may suit them better. Take what helps and ignore the rest.
+
 # Commit schedule (2026-12-09)
 
 the designer's standing order (Dec 9): commit actively, without asking. "I don't feel like we're at a point where I need to be asking you to commit."

@@ -10,31 +10,31 @@ extends Node
 ## session's length even then. Every line carries `headless` and `editor_run`, so agent probes are told apart from
 ## his runs. No per-frame work and nothing printed: a timer drives the heartbeat.
 ##
-## Events: boot, map, cmd (every typed console line, secret-looking words masked), test (a toggle's state: from his
-## `test` command, or seen by the heartbeat for toggles turned on some other way, defaults included), beat, focus,
-## quit. GameState adds this node at boot; the console calls the static `cmd` / `test`. No class_name: reach it by
-## preload, so it never rewrites the global class cache under his open editor.
+## Events: boot, map, cmd (every typed console line, secret-looking words masked), test (the state his `test` command
+## set), beat, focus, quit. Toggle state is only what the console recorded: polling toggles' is_active from the
+## heartbeat threw into his game (test_scan, Dec 11), and GDScript cannot catch that, so nothing here calls toggle code.
+## GameState adds this node at boot; the console calls the static `cmd` / `test`. Game-view snapshots are a child
+## node, presence_frames.gd. No class_name: reach it by preload, so it never rewrites the global class cache under his
+## open editor.
 
 const BEAT_S := 60.0                       # heartbeat period: the resolution of a session's length after a crash
 const CMD_MAX_CHARS := 200                 # a typed line is cut to this before it is written
 const ROTATE_BYTES := 4 * 1024 * 1024      # the live file rolls to presence_YYYY-MM.jsonl past this size
 const DIR := "res://notes/presence/"
 const FILE := "presence.jsonl"
-const _TEST_DIR := "res://features/dev_test/"
 ## A word after one of these is masked, so a pasted credential never lands in the log.
 const _SECRET_WORDS: PackedStringArray = ["token", "key", "apikey", "password", "passwd", "pass", "secret", "auth", "bearer"]
 ## A long run of base64-ish characters reads as a credential whatever word precedes it.
 const _SECRET_RUN := 32
+const _Frames = preload("res://core/dev/presence_frames.gd")
 
 # Static so the console's static calls reach the same session without holding a node reference.
 static var _sid: String = ""
 static var _on_tests: Dictionary = {}      # toggle name -> true, as last written
 static var _map: String = ""
 static var _month_checked: bool = false
-static var _test_names: Dictionary = {}    # test script path -> toggle name, "" when it is not a toggle
 
 var _quit_logged: bool = false
-var _test_files: PackedStringArray = []
 
 
 ## One typed console line (dev_console.gd _execute).
@@ -43,15 +43,36 @@ static func cmd(raw: String) -> void:
 	if t.is_empty():
 		return
 	_write("cmd", {"text": _mask(t).left(CMD_MAX_CHARS)})
+	# A typed test or switch changes what is on screen: snapshot it (presence_frames.gd waits for it to show).
+	var w := t.to_lower().split(" ", false)
+	if w.size() >= 2 and (w[0] == "test" or w[0] == "switch"):
+		var tree := Engine.get_main_loop() as SceneTree
+		var fr: Node = tree.root.get_node_or_null(^"GameState/PresenceLog/PresenceFrames") if tree != null else null
+		if fr != null:
+			fr.request("%s-%s" % [w[0], w[1]])
 
 
-## A toggle's resulting state. `src` is "cmd" for his `test` command, "state" when the heartbeat saw it change.
-static func test(toggle: String, on: bool, src: String = "cmd") -> void:
+## For presence_frames.gd: an event line, the log folder, and what a snapshot is taken under.
+static func log_event(ev: String, fields: Dictionary) -> void:
+	_write(ev, fields)
+
+
+static func log_dir() -> String:
+	return _dir()
+
+
+static func snapshot() -> Dictionary:
+	_ensure_sid()
+	return {"sid": _sid, "map": _map, "tests": _on_tests.keys()}
+
+
+## A toggle's resulting state after his `test` command (dev_console.gd _cmd_test), under its full name.
+static func test(toggle: String, on: bool) -> void:
 	if on:
 		_on_tests[toggle] = true
 	else:
 		_on_tests.erase(toggle)
-	_write("test", {"name": toggle, "on": on, "src": src, "map": _map})
+	_write("test", {"name": toggle, "on": on, "src": "cmd", "map": _map})
 
 
 func _ready() -> void:
@@ -59,10 +80,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_write("boot", {"git": _git_head(), "main_scene": str(ProjectSettings.get_setting("application/run/main_scene", "")),
 			"window": _window_mode(), "godot": str(Engine.get_version_info().get("string", ""))})
-	for f in DirAccess.get_files_at(_TEST_DIR):
-		var file := f.trim_suffix(".remap")
-		if file.begins_with("test_") and file.ends_with(".gd"):
-			_test_files.append(_TEST_DIR + file)
 	var beat := Timer.new()
 	beat.wait_time = BEAT_S
 	beat.autostart = true
@@ -72,7 +89,13 @@ func _ready() -> void:
 	GameRefs.player_ready.connect(_on_player_ready)
 	# A direct boot into a map has the player in the tree before this autoload child exists (no player_ready to hear).
 	_check_map.call_deferred()
-	_sync_tests.call_deferred()
+	_ensure_frames()
+
+
+## Also from the heartbeat, so a game that picked this file up by live reload starts snapshots without a restart.
+func _ensure_frames() -> void:
+	if get_node_or_null(^"PresenceFrames") == null and DisplayServer.get_name() != "headless":
+		add_child(_Frames.new())
 
 
 func _notification(what: int) -> void:
@@ -97,14 +120,12 @@ func _log_quit(why: String) -> void:
 
 
 func _on_player_ready() -> void:
-	# Deferred: default-on toggles arm during the spawn, after player_ready.
-	_check_map.call_deferred()
-	_sync_tests.call_deferred()
+	_check_map.call_deferred()   # deferred: the new scene becomes current after the player is ready
 
 
 func _beat() -> void:
 	_check_map()
-	_sync_tests()
+	_ensure_frames()
 	_write("beat", {"map": _map, "tests": _on_tests.keys(), "up_s": Time.get_ticks_msec() / 1000})
 
 
@@ -118,36 +139,13 @@ func _check_map() -> void:
 		_write("map", {"map": path})
 
 
-## Toggles turned on without the `test` command (on by default, or by another route). Only test scripts already
-## loaded are asked, so this never compiles anything; a script that is not loaded is a toggle nobody turned on.
-## The name is the script's TEST_NAME, else its file name, which is the console's name for the hand-listed ones.
-func _sync_tests() -> void:
-	var p = GameRefs.player
-	if p == null or not is_instance_valid(p):
-		return
-	for path in _test_files:
-		if not ResourceLoader.has_cached(path):
-			continue
-		var sc: Script = load(path)
-		if not _test_names.has(path):
-			var methods := sc.get_script_method_list().map(func(m): return m["name"])
-			var consts := sc.get_script_constant_map()
-			var toggle := ""
-			if methods.has("is_active") and methods.has("set_active"):
-				toggle = String(consts["TEST_NAME"]).to_lower() if consts.has("TEST_NAME") \
-						else path.get_file().trim_prefix("test_").trim_suffix(".gd").replace("_", " ")
-			_test_names[path] = toggle
-		var toggle: String = _test_names[path]
-		if toggle.is_empty():
-			continue
-		var on: bool = sc.is_active(p) == true
-		if on != _on_tests.has(toggle):
-			test(toggle, on, "state")
+static func _ensure_sid() -> void:
+	if _sid.is_empty():
+		_sid = "%08x%04x" % [randi(), Time.get_ticks_usec() & 0xffff]
 
 
 static func _write(ev: String, fields: Dictionary) -> void:
-	if _sid.is_empty():
-		_sid = "%08x%04x" % [randi(), Time.get_ticks_usec() & 0xffff]
+	_ensure_sid()
 	var line := {"t": _now_iso(), "u": snappedf(Time.get_unix_time_from_system(), 0.001), "ev": ev, "sid": _sid,
 			"headless": DisplayServer.get_name() == "headless", "editor_run": OS.has_feature("editor")}
 	line.merge(fields)

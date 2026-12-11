@@ -7,6 +7,11 @@ It shows presence, never that a feature works. Headless runs (agent probes, pars
   python tools/presence.py sessions [--since DATE]   one line per session
   python tools/presence.py test <name>               every span <name> was on (substring match on the toggle name)
   python tools/presence.py since <ISO time | 2h | 30m | 1d>   sessions and actions since then
+  python tools/presence.py frame latest              his newest game-view snapshot (absolute path)
+  python tools/presence.py frame test <name>         newest snapshot taken while <name> was on, else the first after it went on
+  python tools/presence.py frame since <time>        every snapshot since then
+Snapshots (core/dev/presence_frames.gd) are what his own game showed at his own camera: compare visuals against them,
+not against a render from a guessed camera.
 Options: --all (include headless runs), --dir <folder> (default: notes/presence beside this tools folder).
 Stdlib only; runs on Windows and Linux.
 """
@@ -188,6 +193,52 @@ def cmd_since(sessions, a):
             print(f"  {fmt(e['u'])}  {what}")
 
 
+def frame_lines(sessions, folder):
+    out = []
+    for s in sessions:
+        for e in s["events"]:
+            if e.get("ev") == "frame" and e.get("file"):
+                out.append(e)
+    for e in out:
+        e["_path"] = os.path.abspath(os.path.join(folder, e["file"]))
+    return out
+
+
+def frame_row(e):
+    gone = "" if os.path.isfile(e["_path"]) else "  (pruned)"
+    tests = ", ".join(e.get("tests", [])) or "-"
+    return f"{fmt(e['u'])}  {e.get('reason', '')}  map: {short_map(e.get('map', ''))}  tests: {tests}  {e['_path']}{gone}"
+
+
+def cmd_frame(sessions, a):
+    frames = frame_lines(sessions, a.dir)
+    if a.what == "latest":
+        print(frame_row(frames[-1]) if frames else "no snapshots in the log")
+        return
+    if a.what == "since":
+        since = parse_since(" ".join(a.arg))
+        shown = [e for e in frames if e["u"] >= since]
+        for e in shown:
+            print(frame_row(e))
+        if not shown:
+            print(f"no snapshots since {fmt(since)}")
+        return
+    want = " ".join(a.arg).lower().replace(" ", "")
+    match = lambda n: want in n.lower().replace(" ", "")
+    during = [e for e in frames if any(match(n) for n in e.get("tests", []))]
+    if during:
+        print("taken while it was on:")
+        print(frame_row(during[-1]))
+        return
+    ons = [sp["start"] for s in sessions for sp in s["spans"] if match(sp["name"])]
+    after = [e for e in frames if ons and e["u"] >= max(ons)]
+    if after:
+        print("first snapshot after it last went on:")
+        print(frame_row(after[0]))
+    else:
+        print(f"no snapshot of `test {' '.join(a.arg)}`")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--all", action="store_true", help="include headless runs")
@@ -200,12 +251,15 @@ def main(argv=None):
     tp.add_argument("name", nargs="+")
     sn = sub.add_parser("since")
     sn.add_argument("when")
+    fp = sub.add_parser("frame")
+    fp.add_argument("what", choices=["latest", "test", "since"])
+    fp.add_argument("arg", nargs="*")
     a = p.parse_args(argv)
     if not os.path.isdir(a.dir):
         print(f"no presence log at {a.dir} (the game writes it from its first run after 2026-12-11)")
         return 1
     sessions = load(a.dir, a.all)
-    {"last": cmd_last, "sessions": cmd_sessions, "test": cmd_test, "since": cmd_since}[a.cmd](sessions, a)
+    {"last": cmd_last, "sessions": cmd_sessions, "test": cmd_test, "since": cmd_since, "frame": cmd_frame}[a.cmd](sessions, a)
     return 0
 
 

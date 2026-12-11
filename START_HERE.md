@@ -1,8 +1,10 @@
 # Start here
 
-Generated 2026-12-10 by `_build/playbook.py`. This page is an index, not a source: each file is the source of truth for itself, and the private project's live files are the source of truth for all of them. If this page and a file disagree, the file wins.
+How one designer and many AI agents happened to work on one game, with the incidents behind each habit. It is a record, not a claim about how anyone should work: other methods may suit you better. Take what helps and ignore the rest.
 
-Agents: read `playbook/rules/AGENTS.md`, then the file you are about to touch.
+Generated 2026-12-11 by `_build/playbook.py`. This page is an index, not a source: each file is the source of truth for itself, and the private project's live files are the source of truth for all of them. If this page and a file disagree, the file wins.
+
+Our own agents read `playbook/rules/AGENTS.md`, then the file they are about to touch.
 
 | Path | First line |
 |---|---|
@@ -15,10 +17,10 @@ Agents: read `playbook/rules/AGENTS.md`, then the file you are about to touch.
 | `playbook/failure_log/agentic_failure_postmortem.md` | Agentic Failure Pattern Analysis — 2026-08-08 |
 | `playbook/failure_log/agentic_success_postmortem.md` | Agentic Success Pattern Analysis — 2026-08-08 |
 | `playbook/failure_log/postmortem_ground_material_confusion.md` | Postmortem: Grass/Dirt Ground Material Confusion (Winter Hub) |
-| `playbook/rules/AGENTS.md` | GLANCE agent rules |
-| `playbook/rules/BRIEF_HEADER.md` | Brief header (paste at the top of every thread brief and RC handoff) |
-| `playbook/rules/COMMITS.md` | Commit schedule (2026-12-09) |
-| `playbook/rules/LEASES.md` | Advisory leases |
+| `playbook/rules/AGENTS.md` | > Our own working rules for one project, published as a record of how we happened to work. They are not advice |
+| `playbook/rules/BRIEF_HEADER.md` | > Our own working rules for one project, published as a record of how we happened to work. They are not advice |
+| `playbook/rules/COMMITS.md` | > Our own working rules for one project, published as a record of how we happened to work. They are not advice |
+| `playbook/rules/LEASES.md` | > Our own working rules for one project, published as a record of how we happened to work. They are not advice |
 | `playbook/voice_pipeline/README.md` | Playtest voice (tools/playtest_voice) |
 | `playbook/voice_pipeline/agents.py` | Agent-activity feed for `test crowdteam`: bleacher spectators stand for the agent threads working on GLANCE. |
 | `playbook/voice_pipeline/backlog.py` | run and only when he is away (no input for IDLE_NEEDED_S, no windowed Godot, the newest recording finished), s |

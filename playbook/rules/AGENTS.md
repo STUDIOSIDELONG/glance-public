@@ -1,3 +1,5 @@
+> Our own working rules for one project, published as a record of how we happened to work. They are not advice; other people's methods may suit them better. Take what helps and ignore the rest.
+
 # GLANCE agent rules
 
 the designer's standing rules and a map of the repo. CLAUDE.md imports this file, so edit only this one. Older versions are in docs/archive/. The code wins over any doc.
@@ -23,6 +25,8 @@ These are the same rules as docs/process/BRIEF_HEADER.md; change both together. 
 10. **A tuning change updates `docs/DESIGN_VALUES.md` and the comment beside the line in the same land.** Comments say why, not numbers.
 11. **His anger is not a go-ahead.** A git checkout or reset of his files, a delete, or a move of anything you didn't create needs his explicit words.
 12. **Outlines only, never aura or glow.**
+13. **Effects that wrap objects derive from the object's real geometry or silhouette, never a hand-made proxy.** A horizon, outline, fog or border round a sword is grown from the sword's mesh, not a sphere or box sized to it. If the real mesh misbehaves (split normals, holes), fix that in the shared component (`core/look/event_horizon.gd` smooths normals), don't swap in a stand-in. On Dec 11 a sphere stand-in for the masks' horizon was the fourth failure of the bonds' black borders.
+14. **When the same item fails twice, stop building.** First write the cause, put his frame beside yours, and list every source of that problem class in the tree; only then fix. The failure matters more than the fix by then (docs/process/FAILURE_BLACK_BORDERS_2026-12-11.md is the example).
 
 ## Shared tree
 
@@ -56,7 +60,7 @@ Claude and GPT (Codex/ChatGPT) work on the same game and may ask each other for 
 
 ## Has he seen it?
 
-Before saying a feature is unseen, run `python tools/presence.py test <name>` or `python tools/presence.py since <land time>` (also `last`, `sessions`). The game logs when it ran, which map, every console line and every `test` toggle span (docs/PRESENCE_LOG.md). It shows presence, not that the feature works.
+Before saying a feature is unseen, run `python tools/presence.py test <name>` or `python tools/presence.py since <land time>` (also `last`, `sessions`). The game logs when it ran, which map, every console line and every `test` toggle span (docs/PRESENCE_LOG.md). It shows presence, not that the feature works. Before claiming a visual is in, open his latest relevant snapshot (`python tools/presence.py frame test <name>`, or `frame latest`) and compare against that, not against a render from a guessed camera: it is what his own game showed, at his camera.
 
 ## Docs
 

@@ -1,3 +1,5 @@
+> Our own working rules for one project, published as a record of how we happened to work. They are not advice; other people's methods may suit them better. Take what helps and ignore the rest.
+
 # Brief header (paste at the top of every thread brief and RC handoff)
 
 Revised 2026-12-09 by the behaviour council (verdicts: /mnt/project-files/peer_review/, previous version in process_audit/archive/). The same rules are the "Working with the designer" section of the repo's AGENTS.md; change both together.
@@ -15,5 +17,7 @@ Revised 2026-12-09 by the behaviour council (verdicts: /mnt/project-files/peer_r
 10. **A tuning change updates `docs/DESIGN_VALUES.md` and the comment beside the line in the same land.** Comments say why, not numbers.
 11. **His anger is not a go-ahead.** A git checkout or reset of his files, a delete, or a move of anything you didn't create needs his explicit words.
 12. **Outlines only, never aura or glow.**
+13. **Effects that wrap objects derive from the object's real geometry or silhouette, never a hand-made proxy.** A horizon, outline, fog or border round a sword is grown from the sword's mesh, not a sphere or box sized to it. If the real mesh misbehaves (split normals, holes), fix that in the shared component (`core/look/event_horizon.gd` smooths normals), don't swap in a stand-in. On Dec 11 a sphere stand-in for the masks' horizon was the fourth failure of the bonds' black borders.
+14. **When the same item fails twice, stop building.** First write the cause, put his frame beside yours, and list every source of that problem class in the tree; only then fix. The failure matters more than the fix by then (docs/process/FAILURE_BLACK_BORDERS_2026-12-11.md is the example).
 
 
